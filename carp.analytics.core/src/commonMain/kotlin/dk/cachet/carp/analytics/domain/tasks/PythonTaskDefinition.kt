@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * Declarative author-time definition of a Python script or module execution.
  *
  * Models **what** to run and **how arguments are structured** — without any runtime behaviour.
- * The planner is responsible for compiling this into a [dk.cachet.carp.analytics.application.plan.CommandSpec]
+ * The planner is responsible for compiling this into a runnable command
  * (or equivalent) using the resolved Python environment.
  *
  * Responsibilities of this class:

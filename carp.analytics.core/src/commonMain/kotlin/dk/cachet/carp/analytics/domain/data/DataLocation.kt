@@ -1,6 +1,5 @@
 package dk.cachet.carp.analytics.domain.data
 
-import dk.cachet.carp.analytics.application.execution.workspace.WorkspacePathFormatter
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -8,7 +7,6 @@ import kotlinx.serialization.Serializable
  * Sealed interface for all data location types.
  *
  * Represents where data is stored or retrieved from during workflow execution.
- * Each location type knows how to resolve itself given workspace context.
  *
  * **Location Types:**
  * - [FileLocation] — File system paths
@@ -31,22 +29,6 @@ sealed interface DataLocation
      * - `"format" to "csv"` — expected format hint
      */
     val metadata: Map<String, String>
-
-    /**
-     * Resolve this location to a concrete or workspace-relative path.
-     *
-     * Called only for **outputs** during planning.
-     * External inputs bypass this method entirely.
-     *
-     * @param executionIndex 0-based step execution index (used to build step directory name)
-     * @param stepName Human-readable step name (used to build step directory name)
-     * @param outputName Output port name (used as filename when path is blank)
-     */
-    fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): DataLocation
 }
 
 
@@ -58,10 +40,8 @@ sealed interface DataLocation
  *
  * Represents data stored in files (local or network file systems).
  *
- * **Resolution:**
- * - Absolute paths: returned as-is
- * - Blank paths: generated as `/workspace/outputs/{stepName}/{outputName}.{extension}`
- * - Relative paths: resolved relative to `/workspace/outputs/{stepName}/`
+ * An absolute [path] is used as-is. A blank or relative [path] is placed in the step's output
+ * directory of the run workspace by the executor.
  *
  * @property path File path (absolute, relative, or empty)
  * @property format File format enum (CSV, JSON, PARQUET, etc.)
@@ -74,34 +54,6 @@ data class FileLocation(
     val format: FileFormat = FileFormat.BINARY,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): FileLocation
-    {
-        return when {
-            // Absolute path — use as-is
-            path.startsWith("/") || path.matches(Regex("^[A-Za-z]:.*")) -> this
-
-            // Blank path — generate workspace-relative path
-            path.isBlank() ->
-            {
-                val stepDir = WorkspacePathFormatter.formatStepDirName(executionIndex, stepName)
-                val suffix = format.extension.takeIf { it.isNotEmpty() }?.let { ".$it" }.orEmpty()
-                copy(path = "steps/$stepDir/outputs/$outputName$suffix")
-            }
-
-            // Relative path — treat as sub-path of step's outputs dir
-            else ->
-            {
-                val stepDir = WorkspacePathFormatter.formatStepDirName(executionIndex, stepName)
-                copy(path = "steps/$stepDir/outputs/$path")
-            }
-        }
-    }
-}
 
 
 // IN-MEMORY LOCATION
@@ -129,17 +81,6 @@ data class InMemoryLocation(
     val registryKey: String,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): InMemoryLocation
-    {
-        // In-memory locations don't need resolution — registryKey is already set
-        return this
-    }
-}
 
 
 // URL LOCATION
@@ -168,17 +109,6 @@ data class UrlLocation(
     val format: FileFormat = FileFormat.BINARY,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): UrlLocation
-    {
-        // URL locations don't need resolution
-        return this
-    }
-}
 
 
 // DATABASE LOCATION
@@ -209,17 +139,6 @@ data class DatabaseLocation(
     val format: FileFormat = FileFormat.BINARY,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): DatabaseLocation
-    {
-        // Database locations don't need resolution
-        return this
-    }
-}
 
 
 // API LOCATION
@@ -250,17 +169,6 @@ data class ApiLocation(
     val format: FileFormat = FileFormat.BINARY,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): ApiLocation
-    {
-        // API locations don't need resolution
-        return this
-    }
-}
 
 
 // STREAM LOCATION
@@ -292,16 +200,5 @@ data class StreamLocation(
     val format: FileFormat = FileFormat.BINARY,
     override val metadata: Map<String, String> = emptyMap()
 ) : DataLocation
-{
-    override fun resolve(
-        executionIndex: Int,
-        stepName: String,
-        outputName: String
-    ): StreamLocation
-    {
-        // Stream locations don't need resolution
-        return this
-    }
-}
 
 

@@ -1,7 +1,7 @@
 package dk.cachet.carp.analytics.application.execution
 
 import dk.cachet.carp.analytics.application.data.ArtifactRecord
-import dk.cachet.carp.analytics.infrastructure.execution.EnvironmentExecutionLogs
+import dk.cachet.carp.analytics.application.execution.EnvironmentExecutionLogs
 import dk.cachet.carp.common.application.UUID
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant

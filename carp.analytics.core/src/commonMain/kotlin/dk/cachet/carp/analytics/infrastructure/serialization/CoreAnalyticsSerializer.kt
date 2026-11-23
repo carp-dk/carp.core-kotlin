@@ -2,9 +2,12 @@
 
 package dk.cachet.carp.analytics.infrastructure.serialization
 
-import dk.cachet.carp.analytics.application.plan.CommandSpec
-import dk.cachet.carp.analytics.application.plan.InTasksRun
-import dk.cachet.carp.analytics.application.plan.TasksRun
+import dk.cachet.carp.analytics.domain.environment.CondaEnvironmentDefinition
+import dk.cachet.carp.analytics.domain.environment.DockerEnvironmentDefinition
+import dk.cachet.carp.analytics.domain.environment.EnvironmentDefinition
+import dk.cachet.carp.analytics.domain.environment.PixiEnvironmentDefinition
+import dk.cachet.carp.analytics.domain.environment.REnvironmentDefinition
+import dk.cachet.carp.analytics.domain.environment.SystemEnvironmentDefinition
 import dk.cachet.carp.analytics.domain.tasks.ArgToken
 import dk.cachet.carp.analytics.domain.tasks.CommandTaskDefinition
 import dk.cachet.carp.analytics.domain.tasks.InputRef
@@ -33,11 +36,13 @@ import kotlinx.serialization.modules.subclass
 object CoreAnalyticsSerializer
 {
     val module: SerializersModule = SerializersModule {
-        polymorphic(TasksRun::class) {
-            subclass(InTasksRun::class)
-            subclass(CommandSpec::class)
+        polymorphic(EnvironmentDefinition::class) {
+            subclass(CondaEnvironmentDefinition::class)
+            subclass(DockerEnvironmentDefinition::class)
+            subclass(PixiEnvironmentDefinition::class)
+            subclass(REnvironmentDefinition::class)
+            subclass(SystemEnvironmentDefinition::class)
         }
-
         polymorphic(WorkflowComponent::class) {
             subclass(Step::class)
             subclass(Workflow::class)

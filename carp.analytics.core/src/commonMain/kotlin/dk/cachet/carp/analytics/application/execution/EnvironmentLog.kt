@@ -1,4 +1,4 @@
-package dk.cachet.carp.analytics.infrastructure.execution
+package dk.cachet.carp.analytics.application.execution
 
 
 import kotlinx.serialization.Serializable
