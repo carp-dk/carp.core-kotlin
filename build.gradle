@@ -205,7 +205,7 @@ configure( subprojects - devOpsModules ) {
         repositories {
             maven {
                 name = "local"
-                url = layout.buildDirectory.dir( "repository" )
+                url = uri("$buildDir/repository")
             }
         }
     }
@@ -397,51 +397,6 @@ configure( rootProject )
         multiplatformModules.each { classPaths += it.configurations.getByName("jvmCompileClasspath") }
         classpath.setFrom(classPaths)
     }
-    // Auto-fix task for analytics module only
-    task detektAnalyticsAutoFix(type: io.gitlab.arturbosch.detekt.Detekt) {
-        description = "Runs Detekt with auto-fix on carp.analytics.core module only "
-        source = fileTree("$rootDir/carp.analytics.core") {
-            include('**/src/**')
-            exclude('**/node_modules/**', '**/resources/**', '**/build/**')
-        }
-        config.setFrom("$rootDir/detekt-autofix.yml")
-        buildUponDefaultConfig = true
-        autoCorrect = true  // Enable auto-fix
-        ignoreFailures = false
-        // Use the same classpath as the main detekt task so custom rules are available during auto-fix.
-        def classPaths = project.configurations.getByName("detekt")
-        def analyticsModule = subprojects.find { it.name == 'carp.analytics.core' }
-        if (analyticsModule != null) {
-            classPaths += analyticsModule.configurations.getByName("jvmCompileClasspath")
-        }
-        classpath.setFrom(classPaths)
-        dependsOn ":carp.detekt:assemble"
-    }
     tasks.detekt.jvmTarget = "1.8"
     tasks.detekt.dependsOn ":carp.detekt:assemble" // Ensure 'carp.detekt' is built prior to running code analysis.
 }
-
-
-allprojects {
-    plugins.withId("java") {
-        java {
-            toolchain {
-                languageVersion.set(JavaLanguageVersion.of(17))
-            }
-        }
-    }
-
-    tasks.withType(JavaCompile).configureEach {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
-    }
-
-    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        kotlinOptions {
-            jvmTarget = "17"
-        }
-    }
-
-
-}
-

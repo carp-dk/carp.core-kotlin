@@ -5,7 +5,7 @@
             "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.OpenDataStreams",
             "apiVersion": "1.1",
             "configuration": {
-                "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+                "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
                 "expectedDataStreams": [
                     {
                         "deviceRoleName": "Device",
@@ -14,20 +14,23 @@
                 ]
             }
         },
-        "precedingEvents": [],
-        "publishedEvents": [],
-        "response": {}
+        "precedingEvents": [
+        ],
+        "publishedEvents": [
+        ],
+        "response": {
+        }
     },
     {
         "outcome": "Succeeded",
         "request": {
             "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.AppendToDataStreams",
             "apiVersion": "1.1",
-            "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+            "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
             "batch": [
                 {
                     "dataStream": {
-                        "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+                        "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
                         "deviceRoleName": "Device",
                         "dataType": "dk.cachet.carp.stubpoint"
                     },
@@ -52,16 +55,19 @@
                         1
                     ],
                     "syncPoint": {
-                        "synchronizedOn": "2025-10-27T15:48:33.455846700Z",
-                        "sensorTimestampAtSyncPoint": 1761580113455846,
+                        "synchronizedOn": "2022-10-13T11:43:38.577859500Z",
+                        "sensorTimestampAtSyncPoint": 1665661418577859,
                         "relativeClockSpeed": 1.0
                     }
                 }
             ]
         },
-        "precedingEvents": [],
-        "publishedEvents": [],
-        "response": {}
+        "precedingEvents": [
+        ],
+        "publishedEvents": [
+        ],
+        "response": {
+        }
     },
     {
         "outcome": "Failed",
@@ -69,15 +75,17 @@
             "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
             "apiVersion": "1.1",
             "dataStream": {
-                "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+                "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
                 "deviceRoleName": "Device",
                 "dataType": "dk.cachet.carp.stubpoint"
             },
             "fromSequenceId": -1,
             "toSequenceIdInclusive": 10
         },
-        "precedingEvents": [],
-        "publishedEvents": [],
+        "precedingEvents": [
+        ],
+        "publishedEvents": [
+        ],
         "exceptionType": "IllegalArgumentException"
     },
     {
@@ -86,15 +94,17 @@
             "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
             "apiVersion": "1.1",
             "dataStream": {
-                "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+                "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
                 "deviceRoleName": "Device",
                 "dataType": "dk.cachet.carp.stubpoint"
             },
             "fromSequenceId": 1,
             "toSequenceIdInclusive": 0
         },
-        "precedingEvents": [],
-        "publishedEvents": [],
+        "precedingEvents": [
+        ],
+        "publishedEvents": [
+        ],
         "exceptionType": "IllegalArgumentException"
     }
 ]

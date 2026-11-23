@@ -5,14 +5,16 @@
             "__type": "dk.cachet.carp.data.infrastructure.DataStreamServiceRequest.GetDataStream",
             "apiVersion": "1.1",
             "dataStream": {
-                "studyDeploymentId": "dfd7a5be-6276-4cea-87a9-97b44e6a53ee",
+                "studyDeploymentId": "3de35fb5-c39e-4fea-8ccc-3a70ca618ce7",
                 "deviceRoleName": "Device",
                 "dataType": "dk.cachet.carp.stubpoint"
             },
             "fromSequenceId": 0
         },
-        "precedingEvents": [],
-        "publishedEvents": [],
+        "precedingEvents": [
+        ],
+        "publishedEvents": [
+        ],
         "exceptionType": "IllegalArgumentException"
     }
 ]

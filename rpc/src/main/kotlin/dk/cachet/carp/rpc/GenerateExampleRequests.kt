@@ -643,15 +643,6 @@ private val exampleRequests: Map<KFunction<*>, LoggedRequest.Succeeded<*>> = map
         request = DataStreamServiceRequest.GetDataStreamsStatus( deploymentId ),
         response = dataStreamSequenceIds
     ),
-    DataStreamService::getBatchForStudyDeployments to example(
-        request = DataStreamServiceRequest.GetBatchForStudyDeployments(
-            studyDeploymentIds = deploymentIds,
-            dataTypes = null,
-            from = deploymentCreatedOn,
-            to = deploymentCreatedOn + 1.days
-        ),
-        response = phoneDataStreamBatch
-    ),
     DataStreamService::closeDataStreams to example(
         request = DataStreamServiceRequest.CloseDataStreams( deploymentIds )
     ),
