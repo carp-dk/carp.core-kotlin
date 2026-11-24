@@ -19,16 +19,22 @@ enum class ArtifactScope
 /**
  * An artefact produced by a run, and where to fetch it.
  *
+ * @property id Identifies the artefact; pass it to `ResultService.getResult`.
+ * @property executionId The run that produced the artefact.
+ * @property workflowId The workflow the run executed.
  * @property stepId The step that produced the artefact.
  * @property outputId The step output the artefact was written to.
  * @property producedAt When the artefact was recorded. Clients can pass the latest value they have seen
- *   to `ExecutionService.getParticipantResults` to get only newer artefacts.
+ *   to `ResultService.getParticipantResults` to get only newer artefacts.
  * @property subjectId The participant the artefact describes, as named by its data source. Set only for [ArtifactScope.PARTICIPANT].
  * @property studyDeploymentId The CARP study deployment of [subjectId]. Null when the subject does not come from CARP data,
  *   in which case the artefact is not visible to participants.
  */
 @Serializable
 data class ArtifactRecord(
+    val id: UUID,
+    val executionId: UUID,
+    val workflowId: UUID,
     val stepId: UUID,
     val outputId: UUID,
     val reference: ArtifactReference,

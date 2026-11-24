@@ -11,6 +11,7 @@ Steps declare their inputs and outputs as [`DataReference`](../carp.analytics.co
 An input reads from a [`DataLocation`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/domain/data/DataLocation.kt), or from the output of an earlier step, which determines the order in which steps run.
 The services exchange a workflow as a [`WorkflowDefinition`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/domain/workflow/WorkflowDefinition.kt): the workflow together with the environments its steps run in.
 Steps taken from a shared step library are pinned to exact versions in a [`StepsLock`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/domain/workflow/StepsLock.kt).
+See [the domain model](carp-analytics-domain.md) for each type, how to use it and how to extend it.
 
 ```mermaid
 ---
@@ -33,7 +34,7 @@ classDiagram
 
 Running a workflow starts an execution, whose progress is tracked by [`ExecutorState`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/execution/ExecutorState.kt).
 When it ends, an [`ExecutionReport`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/execution/ExecutionReport.kt) holds the result of each step and an [`ArtifactRecord`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/data/ArtifactRecord.kt) for each output produced.
-Artifacts are scoped to the whole cohort or to one participant, and are fetched by [`ArtifactReference`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/data/ArtifactReference.kt) rather than through the application services.
+Artifacts are scoped to the whole cohort or to one participant, and are listed through `ResultService`. Their content is fetched by [`ArtifactReference`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/data/ArtifactReference.kt) rather than through the application services.
 See [runs and artifacts](carp-analytics-runs.md) for the run lifecycle, cancellation and participant results.
 
 ```mermaid
@@ -73,7 +74,7 @@ Validate, store and retrieve the analysis workflows of a study.
 
 ### [`ExecutionService`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/ExecutionService.kt)
 
-Start, follow and cancel workflow runs, and retrieve their results.
+Start, follow and cancel workflow runs, and retrieve their reports.
 
 | Endpoint | Description | Require | Grant |
 | --- | --- | --- | --- |
@@ -83,4 +84,16 @@ Start, follow and cancel workflow runs, and retrieve their results.
 | `getExecutionState` | Get the current state of a run. | manage study: `studyId` | |
 | `getExecutionResult` | Get the report of a run that has ended. | manage study: `studyId` | |
 | `findExecutions` | Find runs in a study, newest first, optionally for one workflow, within a time range, or up to a limit. | manage study: `studyId` | |
+
+### [`ResultService`](../carp.analytics.core/src/commonMain/kotlin/dk/cachet/carp/analytics/application/ResultService.kt)
+
+Find the artifacts that workflow runs produced.
+
+| Endpoint | Description | Require | Grant |
+| --- | --- | --- | --- |
+| `getExecutionResults` | Get the artifacts of one run. | manage study: `studyId` | |
+| `findResults` | Find artifacts in a study, newest first, optionally for one workflow, one scope, after a given time, or up to a limit. | manage study: `studyId` | |
+| `getResult` | Get one artifact by its id. | manage study: `studyId` | |
 | `getParticipantResults` | Get the participant-scoped artifacts produced for a study deployment, optionally only those produced after a given time. | in deployment: `studyDeploymentId` | |
+
+When a run records its artifacts, `ResultService` publishes `ResultsRecorded`, with the deployments that received participant-scoped artifacts.

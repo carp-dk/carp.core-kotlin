@@ -19,7 +19,5 @@ object ExecutionServiceInvoker : ApplicationServiceInvoker<ExecutionService, Exe
             is ExecutionServiceRequest.GetExecutionState -> service.getExecutionState( studyId, executionId )
             is ExecutionServiceRequest.GetExecutionResult -> service.getExecutionResult( studyId, executionId )
             is ExecutionServiceRequest.FindExecutions -> service.findExecutions( studyId, workflowId, from, to, limit )
-            is ExecutionServiceRequest.GetParticipantResults ->
-                service.getParticipantResults( studyDeploymentId, since )
         }
 }

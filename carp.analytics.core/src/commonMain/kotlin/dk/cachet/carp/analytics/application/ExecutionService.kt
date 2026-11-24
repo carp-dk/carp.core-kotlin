@@ -1,6 +1,5 @@
 package dk.cachet.carp.analytics.application
 
-import dk.cachet.carp.analytics.application.data.ArtifactRecord
 import dk.cachet.carp.analytics.application.execution.ExecutionReport
 import dk.cachet.carp.analytics.application.execution.ExecutionStatus
 import dk.cachet.carp.analytics.application.execution.ExecutorState
@@ -15,7 +14,7 @@ import kotlin.time.Instant
 
 
 /**
- * Starts, follows and cancels workflow runs, and returns their results.
+ * Starts, follows and cancels workflow runs, and returns their reports.
  */
 interface ExecutionService : ApplicationService<ExecutionService, ExecutionService.Event>
 {
@@ -102,13 +101,4 @@ interface ExecutionService : ApplicationService<ExecutionService, ExecutionServi
         to: Instant? = null,
         limit: Int? = null
     ): List<ExecutorState>
-
-    /**
-     * Returns the participant-scoped artefacts produced for the participant in [studyDeploymentId],
-     * across all finished runs, newest first.
-     *
-     * @param since Only artefacts with [ArtifactRecord.producedAt] after this time, when set.
-     * Pass the latest `producedAt` already seen to check for new results; an empty list means there are none.
-     */
-    suspend fun getParticipantResults( studyDeploymentId: UUID, since: Instant? = null ): List<ArtifactRecord>
 }

@@ -1,14 +1,11 @@
 package dk.cachet.carp.analytics.infrastructure
 
 import dk.cachet.carp.analytics.application.ExecutionService
-import dk.cachet.carp.analytics.application.data.ArtifactRecord
 import dk.cachet.carp.analytics.application.execution.ExecutionReport
 import dk.cachet.carp.analytics.application.execution.ExecutionStatus
 import dk.cachet.carp.analytics.application.execution.ExecutorState
 import dk.cachet.carp.analytics.domain.workflow.WorkflowDefinition
-import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.artifact
 import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.definition
-import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.deploymentId
 import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.executionId
 import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.report
 import dk.cachet.carp.analytics.infrastructure.AnalyticsTestObjects.startedAt
@@ -43,8 +40,7 @@ class ExecutionServiceInfrastructureTest
         ExecutionServiceRequest.CancelExecution( studyId, executionId ) to "cancelExecution",
         ExecutionServiceRequest.GetExecutionState( studyId, executionId ) to "getExecutionState",
         ExecutionServiceRequest.GetExecutionResult( studyId, executionId ) to "getExecutionResult",
-        ExecutionServiceRequest.FindExecutions( studyId, workflowId, startedAt, startedAt, 10 ) to "findExecutions",
-        ExecutionServiceRequest.GetParticipantResults( deploymentId, startedAt ) to "getParticipantResults"
+        ExecutionServiceRequest.FindExecutions( studyId, workflowId, startedAt, startedAt, 10 ) to "findExecutions"
     )
 
     @OptIn( ExperimentalSerializationApi::class )
@@ -139,7 +135,5 @@ class ExecutionServiceInfrastructureTest
             to: Instant?,
             limit: Int?
         ): List<ExecutorState> = record( "findExecutions", listOf( state ) )
-        override suspend fun getParticipantResults( studyDeploymentId: UUID, since: Instant? ): List<ArtifactRecord> =
-            record( "getParticipantResults", listOf( artifact ) )
     }
 }

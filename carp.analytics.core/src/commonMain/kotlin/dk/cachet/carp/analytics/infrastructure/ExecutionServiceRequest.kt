@@ -1,7 +1,6 @@
 package dk.cachet.carp.analytics.infrastructure
 
 import dk.cachet.carp.analytics.application.ExecutionService
-import dk.cachet.carp.analytics.application.data.ArtifactRecord
 import dk.cachet.carp.analytics.application.execution.ExecutionReport
 import dk.cachet.carp.analytics.application.execution.ExecutorState
 import dk.cachet.carp.analytics.domain.workflow.WorkflowDefinition
@@ -75,12 +74,5 @@ sealed class ExecutionServiceRequest<out TReturn> : ApplicationServiceRequest<Ex
     ) : ExecutionServiceRequest<List<ExecutorState>>()
     {
         override fun getResponseSerializer() = serializer<List<ExecutorState>>()
-    }
-
-    @Serializable
-    data class GetParticipantResults( val studyDeploymentId: UUID, val since: Instant? = null ) :
-        ExecutionServiceRequest<List<ArtifactRecord>>()
-    {
-        override fun getResponseSerializer() = serializer<List<ArtifactRecord>>()
     }
 }

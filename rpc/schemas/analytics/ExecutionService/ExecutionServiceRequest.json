@@ -18,9 +18,6 @@
     },
     {
       "$ref": "#/$defs/FindExecutions"
-    },
-    {
-      "$ref": "#/$defs/GetParticipantResults"
     }
   ],
   "$defs": {
@@ -269,46 +266,6 @@
         "type": "array",
         "items": {
           "$ref": "../execution/ExecutorState.json"
-        }
-      }
-    },
-    "GetParticipantResults": {
-      "$anchor": "GetParticipantResults",
-      "type": "object",
-      "properties": {
-        "__type": {
-          "const": "dk.cachet.carp.analytics.infrastructure.ExecutionServiceRequest.GetParticipantResults"
-        },
-        "apiVersion": {
-          "$ref": "#/$defs/ApiVersion"
-        },
-        "studyDeploymentId": {
-          "type": "string",
-          "format": "uuid"
-        },
-        "since": {
-          "oneOf": [
-            {
-              "type": "string",
-              "format": "date-time"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "__type",
-        "apiVersion",
-        "studyDeploymentId"
-      ],
-      "additionalProperties": false,
-      "Response": {
-        "$anchor": "GetParticipantResults-Response",
-        "type": "array",
-        "items": {
-          "$ref": "../data/ArtifactRecord.json"
         }
       }
     }

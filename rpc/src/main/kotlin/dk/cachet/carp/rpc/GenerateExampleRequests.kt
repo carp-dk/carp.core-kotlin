@@ -9,6 +9,7 @@
 package dk.cachet.carp.rpc
 
 import dk.cachet.carp.analytics.application.ExecutionService
+import dk.cachet.carp.analytics.application.ResultService
 import dk.cachet.carp.analytics.application.SubmitResult
 import dk.cachet.carp.analytics.application.WorkflowService
 import dk.cachet.carp.analytics.application.data.ArtifactRecord
@@ -30,6 +31,7 @@ import dk.cachet.carp.analytics.domain.workflow.Workflow
 import dk.cachet.carp.analytics.domain.workflow.WorkflowDefinition
 import dk.cachet.carp.analytics.domain.workflow.WorkflowMetadata
 import dk.cachet.carp.analytics.infrastructure.ExecutionServiceRequest
+import dk.cachet.carp.analytics.infrastructure.ResultServiceRequest
 import dk.cachet.carp.analytics.infrastructure.WorkflowServiceRequest
 import dk.cachet.carp.common.application.*
 import dk.cachet.carp.common.application.data.*
@@ -320,7 +322,11 @@ private val exampleExecutionState = ExecutorState(
     completedAt = null,
     studyId = studyId
 )
+private val exampleArtifactId = UUID( "00000000-0000-0000-0000-000000000aaa" )
 private val exampleArtifact = ArtifactRecord(
+    id = exampleArtifactId,
+    executionId = exampleExecutionId,
+    workflowId = exampleWorkflowId,
     stepId = exampleStepId,
     outputId = exampleOutputId,
     reference = ArtifactReference(
@@ -717,8 +723,28 @@ private val exampleRequests: Map<KFunction<*>, LoggedRequest.Succeeded<*>> = map
         request = ExecutionServiceRequest.FindExecutions( studyId, exampleWorkflowId, limit = 1 ),
         response = listOf( exampleExecutionState )
     ),
-    ExecutionService::getParticipantResults to example(
-        request = ExecutionServiceRequest.GetParticipantResults(
+
+    // ResultService
+    ResultService::getExecutionResults to example(
+        request = ResultServiceRequest.GetExecutionResults( studyId, exampleExecutionId ),
+        response = listOf( exampleArtifact )
+    ),
+    ResultService::findResults to example(
+        request = ResultServiceRequest.FindResults(
+            studyId,
+            exampleWorkflowId,
+            ArtifactScope.PARTICIPANT,
+            Instant.fromEpochMilliseconds( 1642505000000 ),
+            10
+        ),
+        response = listOf( exampleArtifact )
+    ),
+    ResultService::getResult to example(
+        request = ResultServiceRequest.GetResult( studyId, exampleArtifactId ),
+        response = exampleArtifact
+    ),
+    ResultService::getParticipantResults to example(
+        request = ResultServiceRequest.GetParticipantResults(
             deploymentId,
             Instant.fromEpochMilliseconds( 1642505000000 )
         ),

@@ -64,6 +64,9 @@ object AnalyticsTestObjects
     )
 
     val artifact = ArtifactRecord(
+        id = UUID.randomUUID(),
+        executionId = executionId,
+        workflowId = workflowId,
         stepId = UUID.randomUUID(),
         outputId = UUID.randomUUID(),
         reference = ArtifactReference( "file:///out.csv", "text/csv", 2048, "a".repeat( 64 ) ),

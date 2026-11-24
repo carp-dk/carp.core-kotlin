@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/GetExecutionResults"
+    },
+    {
+      "$ref": "#/$defs/FindResults"
+    },
+    {
+      "$ref": "#/$defs/GetResult"
+    },
+    {
+      "$ref": "#/$defs/GetParticipantResults"
+    }
+  ],
+  "$defs": {
+    "ApiVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "GetExecutionResults": {
+      "$anchor": "GetExecutionResults",
+      "type": "object",
+      "properties": {
+        "__type": {
+          "const": "dk.cachet.carp.analytics.infrastructure.ResultServiceRequest.GetExecutionResults"
+        },
+        "apiVersion": {
+          "$ref": "#/$defs/ApiVersion"
+        },
+        "studyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "executionId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "__type",
+        "apiVersion",
+        "studyId",
+        "executionId"
+      ],
+      "additionalProperties": false,
+      "Response": {
+        "$anchor": "GetExecutionResults-Response",
+        "type": "array",
+        "items": {
+          "$ref": "../data/ArtifactRecord.json"
+        }
+      }
+    },
+    "FindResults": {
+      "$anchor": "FindResults",
+      "type": "object",
+      "properties": {
+        "__type": {
+          "const": "dk.cachet.carp.analytics.infrastructure.ResultServiceRequest.FindResults"
+        },
+        "apiVersion": {
+          "$ref": "#/$defs/ApiVersion"
+        },
+        "studyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "workflowId": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "type": "string",
+              "enum": [
+                "COHORT",
+                "PARTICIPANT"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "since": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "__type",
+        "apiVersion",
+        "studyId"
+      ],
+      "additionalProperties": false,
+      "Response": {
+        "$anchor": "FindResults-Response",
+        "type": "array",
+        "items": {
+          "$ref": "../data/ArtifactRecord.json"
+        }
+      }
+    },
+    "GetResult": {
+      "$anchor": "GetResult",
+      "type": "object",
+      "properties": {
+        "__type": {
+          "const": "dk.cachet.carp.analytics.infrastructure.ResultServiceRequest.GetResult"
+        },
+        "apiVersion": {
+          "$ref": "#/$defs/ApiVersion"
+        },
+        "studyId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "artifactId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "__type",
+        "apiVersion",
+        "studyId",
+        "artifactId"
+      ],
+      "additionalProperties": false,
+      "Response": {
+        "$anchor": "GetResult-Response",
+        "oneOf": [
+          {
+            "$ref": "../data/ArtifactRecord.json"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "GetParticipantResults": {
+      "$anchor": "GetParticipantResults",
+      "type": "object",
+      "properties": {
+        "__type": {
+          "const": "dk.cachet.carp.analytics.infrastructure.ResultServiceRequest.GetParticipantResults"
+        },
+        "apiVersion": {
+          "$ref": "#/$defs/ApiVersion"
+        },
+        "studyDeploymentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "since": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "__type",
+        "apiVersion",
+        "studyDeploymentId"
+      ],
+      "additionalProperties": false,
+      "Response": {
+        "$anchor": "GetParticipantResults-Response",
+        "type": "array",
+        "items": {
+          "$ref": "../data/ArtifactRecord.json"
+        }
+      }
+    }
+  }
+}

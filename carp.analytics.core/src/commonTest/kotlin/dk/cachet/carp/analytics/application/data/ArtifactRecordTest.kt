@@ -37,7 +37,18 @@ class ArtifactRecordTest
 
 
     private fun record( scope: ArtifactScope, subject: String? = null, deployment: UUID? = null ) =
-        ArtifactRecord( UUID.randomUUID(), UUID.randomUUID(), REFERENCE, PRODUCED_AT, scope, subject, deployment )
+        ArtifactRecord(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            REFERENCE,
+            PRODUCED_AT,
+            scope,
+            subject,
+            deployment
+        )
 
     private fun assertInvalid( create: () -> ArtifactRecord )
     {
