@@ -65,7 +65,7 @@ class StepValidatorTest
 
         val issue = result.issues[0]
         assertEquals( ValidationSeverity.ERROR, issue.severity )
-        assertEquals( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID, issue.code )
+        assertEquals( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name, issue.code )
         assertEquals( "s1", issue.subjectId )
         assertTrue( issue.message.contains( "out1" ) )
         assertTrue( issue.path!!.contains( "outputs" ) )
@@ -81,7 +81,7 @@ class StepValidatorTest
         assertFalse( result.isValid )
         assertEquals( 2, result.issues.size )
 
-        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID } )
+        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name } )
     }
 
     @Test
@@ -127,7 +127,7 @@ class StepValidatorTest
 
         val issue = result.issues[0]
         assertEquals( ValidationSeverity.ERROR, issue.severity )
-        assertEquals( ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING, issue.code )
+        assertEquals( ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING.name, issue.code )
         assertTrue( issue.message.contains( "input1" ) )
         assertTrue( issue.path!!.contains( "inputs" ) )
     }
@@ -146,7 +146,7 @@ class StepValidatorTest
         assertFalse( result.isValid )
         assertEquals( 3, result.issues.size )
 
-        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING } )
+        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING.name } )
     }
 
     // ============ Tests: Spec Type Presence ============
@@ -174,7 +174,7 @@ class StepValidatorTest
 
         val issue = result.issues[0]
         assertEquals( ValidationSeverity.ERROR, issue.severity )
-        assertEquals( ValidationErrorCode.STEP_SPEC_TYPE_MISSING, issue.code )
+        assertEquals( ValidationErrorCode.STEP_SPEC_TYPE_MISSING.name, issue.code )
         assertTrue( issue.message.contains( "input1" ) )
         assertTrue( issue.path!!.contains( "specs" ) )
     }
@@ -193,7 +193,7 @@ class StepValidatorTest
         assertFalse( result.isValid )
         assertEquals( 3, result.issues.size )
 
-        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_SPEC_TYPE_MISSING } )
+        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_SPEC_TYPE_MISSING.name } )
     }
 
     // ============ Tests: Combined Issues ============
@@ -214,9 +214,9 @@ class StepValidatorTest
         assertEquals( 3, result.issues.size )
 
         val codes = result.issues.map { it.code }
-        assertTrue( codes.contains( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID ) )
-        assertTrue( codes.contains( ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING ) )
-        assertTrue( codes.contains( ValidationErrorCode.STEP_SPEC_TYPE_MISSING ) )
+        assertTrue( codes.contains( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name ) )
+        assertTrue( codes.contains( ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING.name ) )
+        assertTrue( codes.contains( ValidationErrorCode.STEP_SPEC_TYPE_MISSING.name ) )
     }
 
     @Test
@@ -267,7 +267,7 @@ class StepValidatorTest
 
         assertFalse( result.isValid )
         assertEquals( 1, result.issues.size )
-        assertEquals( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID, result.issues[0].code )
+        assertEquals( ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name, result.issues[0].code )
         assertEquals( "custom", result.issues[0].subjectId )
     }
 
@@ -317,7 +317,7 @@ class StepValidatorTest
 
         assertFalse( result.isValid )
         assertEquals( 3, result.issues.size )
-        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID } )
+        assertTrue( result.issues.all { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name } )
     }
 
     // ============ Tests: ValidationResult Integration ============
@@ -353,12 +353,39 @@ class StepValidatorTest
         val config = createConfig()
         val result = StepValidator.validate( step, config )
 
-        val outputIssue = result.issues.find { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID }
-        val inputIssue = result.issues.find { it.code == ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING }
+        val outputIssue = result.issues.find { it.code == ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name }
+        val inputIssue = result.issues.find { it.code == ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING.name }
 
         assertNotNull( outputIssue )
         assertNotNull( inputIssue )
         assertEquals( "testStep", outputIssue.subjectId )
         assertEquals( "testStep", inputIssue.subjectId )
+    }
+
+    // ============ Tests: Unique Input IDs ============
+
+    @Test
+    fun `validate detects duplicate input ID`()
+    {
+        val config = StepValidator.Config<TestStep>(
+            stepId = { it.id },
+            outputIds = { it.outputs },
+            inputIds = { listOf( "in1", "in1", "in2" ) }
+        )
+
+        val result = StepValidator.validate( TestStep( id = "s1", outputs = emptyList() ), config )
+
+        assertFalse( result.isValid )
+        val issue = result.issues.single()
+        assertEquals( ValidationErrorCode.STEP_INPUT_PORT_DUPLICATE_ID.name, issue.code )
+        assertEquals( "steps[s1].inputs", issue.path )
+    }
+
+    @Test
+    fun `input IDs are not checked by default`()
+    {
+        val result = StepValidator.validate( TestStep( id = "s1", outputs = listOf( "out1" ) ), createConfig() )
+
+        assertTrue( result.isValid )
     }
 }

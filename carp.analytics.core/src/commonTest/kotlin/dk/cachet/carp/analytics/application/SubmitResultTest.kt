@@ -35,7 +35,7 @@ class SubmitResultTest
 
 
     private fun issue( severity: ValidationSeverity ) =
-        ValidationIssue( severity, ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE, "Duplicate step id." )
+        ValidationIssue( severity, ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name, "Duplicate step id." )
 
 
     companion object

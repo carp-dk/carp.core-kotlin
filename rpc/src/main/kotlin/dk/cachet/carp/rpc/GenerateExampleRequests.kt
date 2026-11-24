@@ -19,7 +19,6 @@ import dk.cachet.carp.analytics.application.execution.ExecutionReport
 import dk.cachet.carp.analytics.application.execution.ExecutionStatus
 import dk.cachet.carp.analytics.application.execution.ExecutorState
 import dk.cachet.carp.analytics.application.execution.StepRunResult
-import dk.cachet.carp.analytics.domain.validation.ValidationErrorCode
 import dk.cachet.carp.analytics.domain.validation.ValidationIssue
 import dk.cachet.carp.analytics.domain.validation.ValidationResult
 import dk.cachet.carp.analytics.domain.validation.ValidationSeverity
@@ -303,7 +302,7 @@ private const val exampleWorkflowYaml =
     "name: Sleep Quality Analysis\nversion: 1.0\nsteps:\n  - uses: sensing.sleep.quality@1.0\n"
 private val exampleValidationWarning = ValidationIssue(
     severity = ValidationSeverity.WARNING,
-    code = ValidationErrorCode.WORKFLOW_ENVIRONMENT_NOT_PINNED,
+    code = "WORKFLOW_ENVIRONMENT_NOT_PINNED",
     message = "Environment 'python' does not pin its dependency versions."
 )
 private val exampleStepsLock = StepsLock(

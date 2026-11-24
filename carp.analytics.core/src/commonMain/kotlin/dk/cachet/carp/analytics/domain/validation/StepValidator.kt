@@ -26,6 +26,7 @@ object StepValidator
      * @param S The step type to validate
      * @param stepId Extract the unique id from a step
      * @param outputIds Extract all output IDs from a step (used to check uniqueness)
+     * @param inputIds Extract all input IDs from a step (used to check uniqueness; defaults to empty list)
      * @param missingRequiredInputSpecs Extract missing required input specifications (defaults to empty list)
      * @param specsMissingTypes Extract specification identifiers that are missing type information (defaults to empty list)
      * @param stepPath Generate a path string for error reporting (defaults to "steps[{stepMetadata}]")
@@ -33,6 +34,7 @@ object StepValidator
     data class Config<S>(
         val stepId: (S) -> String,
         val outputIds: (S) -> List<String>,
+        val inputIds: (S) -> List<String> = { emptyList() },
         val missingRequiredInputSpecs: (S) -> List<String> = { emptyList() },
         val specsMissingTypes: (S) -> List<String> = { emptyList() },
         val stepPath: (S) -> String = { s -> "steps[${stepId(s)}]" }
@@ -42,7 +44,7 @@ object StepValidator
      * Validates a step against the provided configuration.
      *
      * Performs the following checks:
-     * - Uniqueness of output IDs within the step
+     * - Uniqueness of input and output IDs within the step
      * - Presence of required input specifications
      * - Presence of type information for specifications
      *
@@ -53,11 +55,34 @@ object StepValidator
     fun <S> validate( step: S, config: Config<S> ): ValidationResult
     {
         val issues = buildList {
+            addAll(checkUniqueInputIds(step, config))
             addAll(checkUniqueOutputIds(step, config))
             addAll(checkRequiredInputs(step, config))
             addAll(checkSpecTypesPresent(step, config))
         }
         return if (issues.isEmpty()) ValidationResult.OK else ValidationResult(issues)
+    }
+
+    /**
+     * Checks that all input IDs within a step are unique.
+     */
+    private fun <S> checkUniqueInputIds( step: S, config: Config<S> ): List<ValidationIssue>
+    {
+        val duplicates = config.inputIds(step).groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+        if (duplicates.isEmpty()) return emptyList()
+
+        val sid = config.stepId(step)
+        val basePath = config.stepPath(step)
+
+        return duplicates.map { dup ->
+            ValidationIssue(
+                severity = ValidationSeverity.ERROR,
+                code = ValidationErrorCode.STEP_INPUT_PORT_DUPLICATE_ID.name,
+                message = "Step '$sid' has duplicate input id '$dup'. Input ids must be unique within a step.",
+                path = "$basePath.inputs",
+                subjectId = sid
+            )
+        }
     }
 
     /**
@@ -86,7 +111,7 @@ object StepValidator
         return duplicates.map { dup ->
             ValidationIssue(
                 severity = ValidationSeverity.ERROR,
-                code = ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID,
+                code = ValidationErrorCode.STEP_OUTPUT_PORT_DUPLICATE_ID.name,
                 message = "Step '$sid' has duplicate output id '$dup'. Output ids must be unique within a step.",
                 path = "$basePath.outputs",
                 subjectId = sid
@@ -112,7 +137,7 @@ object StepValidator
         return missing.map { m ->
             ValidationIssue(
                 severity = ValidationSeverity.ERROR,
-                code = ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING,
+                code = ValidationErrorCode.STEP_INPUT_REQUIRED_MISSING.name,
                 message = "Step '$sid' is missing required input spec '$m'.",
                 path = "$basePath.inputs",
                 subjectId = sid
@@ -138,7 +163,7 @@ object StepValidator
         return missingTypes.map { spec ->
             ValidationIssue(
                 severity = ValidationSeverity.ERROR,
-                code = ValidationErrorCode.STEP_SPEC_TYPE_MISSING,
+                code = ValidationErrorCode.STEP_SPEC_TYPE_MISSING.name,
                 message = "Step '$sid' has spec '$spec' with missing type, but types are required by the model.",
                 path = "$basePath.specs",
                 subjectId = sid

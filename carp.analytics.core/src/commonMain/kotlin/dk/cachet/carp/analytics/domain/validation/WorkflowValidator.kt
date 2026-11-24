@@ -36,6 +36,8 @@ object WorkflowValidator
      * @param steps Extract the list of steps from a workflow
      * @param stepId Extract the unique id from a step
      * @param dependencies Extract dependency step IDs from a step (defaults to empty list if no dependencies)
+     * @param environmentIds Extract the ids of the environments a workflow defines, or null to skip the environment check
+     * @param stepEnvironmentId Extract the environment id a step runs in, or null when it names none
      * @param hasDependencyGraph Whether to perform dependency graph validation (refs and cycles). Defaults to true
      * @param workflowPath Generate a path string for error reporting (defaults to "workflows[{workflowName}]")
      * @param stepPath Generate a path string for a specific step in error reporting (defaults to "steps[{stepMetadata}]")
@@ -45,6 +47,8 @@ object WorkflowValidator
         val steps: (W) -> List<S>,
         val stepId: (S) -> String,
         val dependencies: (S) -> List<String> = { emptyList() },
+        val environmentIds: (W) -> Set<String>? = { null },
+        val stepEnvironmentId: (S) -> String? = { null },
         val hasDependencyGraph: Boolean = true,
         val workflowPath: (W) -> String = { w -> "workflows[${workflowId( w )}]" },
         val stepPath: (W, S) -> String = { _, s -> "steps[${stepId( s )}]" }
@@ -55,6 +59,7 @@ object WorkflowValidator
      *
      * Performs the following checks:
      * - Uniqueness of step IDs within the workflow
+     * - Every step's environment exists (if [Config.environmentIds] returns a set)
      * - Validity of all step dependency references
      * - Absence of circular dependencies (if [Config.hasDependencyGraph] is true)
      *
@@ -66,6 +71,7 @@ object WorkflowValidator
     {
         val issues = buildList {
             addAll( checkUniqueStepIds( workflow, config ) )
+            addAll( checkEnvironmentReferences( workflow, config ) )
             if ( config.hasDependencyGraph )
             {
                 addAll( checkDependencyReferences( workflow, config ) )
@@ -94,10 +100,33 @@ object WorkflowValidator
         return duplicates.map { dup ->
             ValidationIssue(
                 severity = ValidationSeverity.ERROR,
-                code = ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE,
+                code = ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name,
                 message = "Workflow '$wid' has duplicate step id '$dup'. Step ids must be unique within a workflow.",
                 path = "$wPath.steps",
                 subjectId = wid
+            )
+        }
+    }
+
+    /**
+     * Checks that every step runs in an environment the workflow defines.
+     */
+    private fun <W, S> checkEnvironmentReferences( workflow: W, config: Config<W, S> ): List<ValidationIssue>
+    {
+        val environments = config.environmentIds( workflow ) ?: return emptyList()
+        val wid = config.workflowId( workflow )
+
+        return config.steps( workflow ).mapNotNull { s ->
+            val env = config.stepEnvironmentId( s )
+            if ( env == null || env in environments ) return@mapNotNull null
+
+            val sid = config.stepId( s )
+            ValidationIssue(
+                severity = ValidationSeverity.ERROR,
+                code = ValidationErrorCode.WORKFLOW_MISSING_ENVIRONMENT.name,
+                message = "Workflow '$wid' step '$sid' runs in environment '$env', which the workflow does not define.",
+                path = "${config.stepPath( workflow, s )}.environmentId",
+                subjectId = sid
             )
         }
     }
@@ -128,7 +157,7 @@ object WorkflowValidator
                 {
                     issues += ValidationIssue(
                         severity = ValidationSeverity.ERROR,
-                        code = ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING,
+                        code = ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING.name,
                         message = "Workflow '$wid' step '$sid' references missing dependency '$dep'.",
                         path = "${config.stepPath( workflow, s )}.dependencies",
                         subjectId = wid
@@ -167,7 +196,7 @@ object WorkflowValidator
         return cycles.map { cycle ->
             ValidationIssue(
                 severity = ValidationSeverity.ERROR,
-                code = ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED,
+                code = ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name,
                 message = "Workflow '$wid' has a dependency cycle: ${cycle.joinToString( " -> " )}.",
                 path = "$wPath.steps",
                 subjectId = wid

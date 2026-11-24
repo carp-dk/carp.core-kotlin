@@ -48,6 +48,8 @@ Two key **design goals** differentiate this project from similar projects:
     - [Runs and results](docs/carp-analytics.md#runs-and-results)
     - [Application services](docs/carp-analytics.md#application-services)
     - [Domain model](docs/carp-analytics-domain.md)
+    - [Data locations](docs/carp-analytics-data-locations.md)
+    - [Validation](docs/carp-analytics-validation.md)
     - [Runs and artifacts](docs/carp-analytics-runs.md)
     - [Adding a task or environment type](docs/carp-analytics-extending.md)
 - [Infrastructure helpers](#infrastructure-helpers)

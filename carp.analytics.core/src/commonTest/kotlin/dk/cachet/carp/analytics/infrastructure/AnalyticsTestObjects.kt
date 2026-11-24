@@ -8,7 +8,6 @@ import dk.cachet.carp.analytics.application.execution.ExecutionReport
 import dk.cachet.carp.analytics.application.execution.ExecutionStatus
 import dk.cachet.carp.analytics.application.execution.ExecutorState
 import dk.cachet.carp.analytics.domain.environment.CondaEnvironmentDefinition
-import dk.cachet.carp.analytics.domain.validation.ValidationErrorCode
 import dk.cachet.carp.analytics.domain.validation.ValidationIssue
 import dk.cachet.carp.analytics.domain.validation.ValidationResult
 import dk.cachet.carp.analytics.domain.validation.ValidationSeverity
@@ -45,7 +44,7 @@ object AnalyticsTestObjects
         listOf(
             ValidationIssue(
                 severity = ValidationSeverity.WARNING,
-                code = ValidationErrorCode.WORKFLOW_ENVIRONMENT_NOT_PINNED,
+                code = "WORKFLOW_ENVIRONMENT_NOT_PINNED",
                 message = "Not pinned."
             )
         )

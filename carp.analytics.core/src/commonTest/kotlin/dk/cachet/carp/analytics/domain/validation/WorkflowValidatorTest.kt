@@ -83,7 +83,7 @@ class WorkflowValidatorTest
 
         val issue = result.issues[0]
         assertEquals( ValidationSeverity.ERROR, issue.severity )
-        assertEquals( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE, issue.code )
+        assertEquals( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name, issue.code )
         assertTrue( issue.message.contains( "s1" ) )
         assertTrue( issue.path!!.contains( "steps" ) )
     }
@@ -107,7 +107,7 @@ class WorkflowValidatorTest
         assertEquals( 2, result.issues.size )
 
         val codes = result.issues.map { it.code }
-        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE } )
+        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name } )
     }
 
     @Test
@@ -167,7 +167,7 @@ class WorkflowValidatorTest
 
         val issue = result.issues[0]
         assertEquals( ValidationSeverity.ERROR, issue.severity )
-        assertEquals( ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING, issue.code )
+        assertEquals( ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING.name, issue.code )
         assertTrue( issue.message.contains( "missing" ) )
         assertTrue( issue.message.contains( "s2" ) )
     }
@@ -189,7 +189,7 @@ class WorkflowValidatorTest
         assertEquals( 2, result.issues.size )
 
         val codes = result.issues.map { it.code }
-        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING } )
+        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING.name } )
     }
 
     @Test
@@ -269,7 +269,7 @@ class WorkflowValidatorTest
         assertEquals( 1, result.issues.size )
 
         val issue = result.issues[0]
-        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED, issue.code )
+        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name, issue.code )
         assertTrue( issue.message.contains( "cycle" ) )
     }
 
@@ -290,7 +290,7 @@ class WorkflowValidatorTest
         assertEquals( 1, result.issues.size )
 
         val issue = result.issues[0]
-        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED, issue.code )
+        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name, issue.code )
         assertTrue( issue.message.contains( "cycle" ) )
     }
 
@@ -312,7 +312,7 @@ class WorkflowValidatorTest
         assertEquals( 1, result.issues.size )
 
         val issue = result.issues[0]
-        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED, issue.code )
+        assertEquals( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name, issue.code )
         assertTrue( issue.message.contains( "s1" ) || issue.message.contains( "s2" ) || issue.message.contains( "s3" ) )
     }
 
@@ -335,7 +335,7 @@ class WorkflowValidatorTest
         assertEquals( 2, result.issues.size )
 
         val codes = result.issues.map { it.code }
-        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED } )
+        assertTrue( codes.all { it == ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name } )
     }
 
     @Test
@@ -381,7 +381,7 @@ class WorkflowValidatorTest
         // Should only catch duplicate step ID, not missing dependency
         assertFalse( result.isValid )
         assertEquals( 1, result.issues.size )
-        assertEquals( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE, result.issues[0].code )
+        assertEquals( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name, result.issues[0].code )
     }
 
     @Test
@@ -428,9 +428,9 @@ class WorkflowValidatorTest
         assertTrue( result.issues.size >= 3 )
 
         val codes = result.issues.map { it.code }
-        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE ) )
-        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING ) )
-        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED ) )
+        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name ) )
+        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING.name ) )
+        assertTrue( codes.contains( ValidationErrorCode.WORKFLOW_DEP_CYCLE_DETECTED.name ) )
     }
 
     @Test
@@ -654,12 +654,50 @@ class WorkflowValidatorTest
         val config = createConfig()
         val result = WorkflowValidator.validate( workflow, config )
 
-        val idIssue = result.issues.find { it.code == ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE }
-        val refIssue = result.issues.find { it.code == ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING }
+        val idIssue = result.issues.find { it.code == ValidationErrorCode.WORKFLOW_STEP_ID_DUPLICATE.name }
+        val refIssue = result.issues.find { it.code == ValidationErrorCode.WORKFLOW_DEP_REFERENCE_MISSING.name }
 
         assertNotNull( idIssue )
         assertNotNull( refIssue )
         assertEquals( "testWf", idIssue.subjectId )
         assertEquals( "testWf", refIssue.subjectId )
+    }
+
+    // ============ Tests: Environment references ============
+
+    private fun environmentConfig( environments: Set<String>, stepEnvironments: Map<String, String> ) =
+        createConfig().copy(
+            environmentIds = { environments },
+            stepEnvironmentId = { stepEnvironments[ it.id ] }
+        )
+
+    @Test
+    fun `validate returns OK when every step's environment exists`()
+    {
+        val workflow = TestWorkflow( "wf1", listOf( TestStep( "s1" ), TestStep( "s2" ) ) )
+        val config = environmentConfig( setOf( "py" ), mapOf( "s1" to "py" ) )
+
+        assertTrue( WorkflowValidator.validate( workflow, config ).isValid )
+    }
+
+    @Test
+    fun `validate detects step with missing environment`()
+    {
+        val workflow = TestWorkflow( "wf1", listOf( TestStep( "s1" ), TestStep( "s2" ) ) )
+        val config = environmentConfig( setOf( "py" ), mapOf( "s1" to "py", "s2" to "r" ) )
+
+        val issue = WorkflowValidator.validate( workflow, config ).issues.single()
+
+        assertEquals( ValidationErrorCode.WORKFLOW_MISSING_ENVIRONMENT.name, issue.code )
+        assertEquals( "s2", issue.subjectId )
+        assertEquals( "steps[s2].environmentId", issue.path )
+    }
+
+    @Test
+    fun `environments are not checked by default`()
+    {
+        val workflow = TestWorkflow( "wf1", listOf( TestStep( "s1" ) ) )
+
+        assertTrue( WorkflowValidator.validate( workflow, createConfig() ).isValid )
     }
 }
