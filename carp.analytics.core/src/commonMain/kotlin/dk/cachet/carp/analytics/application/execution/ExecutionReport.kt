@@ -27,6 +27,5 @@ data class ExecutionReport(
     val stepResults: List<StepRunResult>,
     val issues: List<ExecutionIssue> = emptyList(),
     val artifacts: List<ArtifactRecord> = emptyList(),
-    // Runtime type in the API. To be replaced or dropped as part of CORE-18.
     val environmentLogs: EnvironmentExecutionLogs = EnvironmentExecutionLogs()
 )
