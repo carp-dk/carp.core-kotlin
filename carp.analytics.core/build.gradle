@@ -1,5 +1,15 @@
 group = 'dk.cachet.carp.analytics'
 
+kotlin {
+    sourceSets {
+        commonMain {
+            dependencies {
+                implementation "org.kotlincrypto.hash:sha2:${versions.kotlincryptoHash}"
+            }
+        }
+    }
+}
+
 publishing {
     publications {
         all {
